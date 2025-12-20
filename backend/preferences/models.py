@@ -1,5 +1,7 @@
 from django.db import models
-from django.contrib.auth.models import User
+from django.dispatch import receiver
+from django.contrib.auth.models import User, Permission
+from django.db.models.signals import post_save
 
 
 class UserPreference(models.Model):
@@ -13,7 +15,9 @@ class UserPreference(models.Model):
         DARK = "dark", "Dark"
         SYSTEM = "system", "System"
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="preference")
+    
+    permissions = models.ManyToManyField(Permission, related_name="user_preference")
 
     # Notification Settings
     email_notifications = models.BooleanField(default=True)
@@ -35,3 +39,12 @@ class UserPreference(models.Model):
 
     def __str__(self):
         return f"{self.user.username} Preferences"
+
+
+@receiver(post_save, sender=User)
+def create_user_preferences(sender, instance:User, **kwargs):
+    try:
+        user = instance
+        user = UserPreference.objects.create(user=user)
+    except:
+        pass
