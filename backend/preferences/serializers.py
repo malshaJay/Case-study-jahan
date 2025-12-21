@@ -1,10 +1,5 @@
 from rest_framework import serializers
-from .models import UserPreference, User
-
-class UserSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = "__all__"
+from .models import UserPreference
 
 class UserPreferenceSerializer(serializers.ModelSerializer):
     user = serializers.StringRelatedField()
@@ -14,6 +9,8 @@ class UserPreferenceSerializer(serializers.ModelSerializer):
         fields = ["id", "user", "email_notifications", "theme_color"]
 
 class UserPreferenceDetailsSerializer(serializers.ModelSerializer):
+    user = serializers.StringRelatedField()
+    
     class Meta:
         model = UserPreference
         fields = "__all__"
