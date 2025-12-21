@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -31,6 +32,7 @@ INSTALLED_APPS = [
     'drf_yasg',
     'djoser',
     # local apps
+    "users",
     'preferences',
 ]
 
@@ -120,5 +122,15 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-   'AUTH_HEADER_TYPES': ('JWT',),
+    'AUTH_HEADER_TYPES': ('JWT','Bearer',),
+    'ACCESS_TOKEN_LIFETIME':  timedelta(days=30),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=30),
 }
+
+DJOSER = {
+    'SERIALIZERS': {
+        'current_user': 'users.serializers.UserUpdateSerializer',
+    },
+}
+
+AUTH_USER_MODEL = 'users.BaseUser'
