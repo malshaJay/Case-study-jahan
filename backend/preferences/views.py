@@ -3,23 +3,28 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import IsAuthenticated
 
-from django.contrib.auth.models import Permission
-from django.db.models import Prefetch
-from .models import UserPreference, User
-from .serializers import UserPreferenceSerializer, UserPreferenceDetailsSerializer, UserSerializer
+from .models import UserPreference
+from .serializers import UserPreferenceDetailsSerializer
 
 
 class UserPreferencesView(ModelViewSet):
-    queryset = UserPreference.objects.all().select_related("user").prefetch_related("permissions")
+    permission_classes = [IsAuthenticated]
+    queryset = UserPreference.objects.all().select_related("user")
+
     def get_serializer_class(self):
         return UserPreferenceDetailsSerializer
+    
+    def get_queryset(self):
+        self.kwargs["pk"] = self.request.user.preference.id
+        return  UserPreference.objects.select_related("user").filter(id=self.kwargs["pk"])
     
 class UsersView(APIView):
     def get(self, request, *args, **kwargs):
         pk = kwargs.get("pk", None)
 
-        queryset = UserPreference.objects.all().select_related("user").prefetch_related("permissions")
+        queryset = UserPreference.objects.all().select_related("user")
 
         if not pk:
             paginator = PageNumberPagination()
